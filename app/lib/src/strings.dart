@@ -115,6 +115,17 @@ class S {
   String get proposeEvent => _t('Propor evento', 'Propose an event');
   String get noEmailApp =>
       _t('Não foi possível abrir a aplicação de e-mail.', 'Could not open the email app.');
+  String get proposalHelp => _t(
+    'Envie os dados do evento por e-mail. A APDIO revê a proposta antes de a publicar. '
+        'Se "Abrir e-mail" não fizer nada, copie o texto e cole-o numa mensagem para:',
+    'Send the event details by email. APDIO reviews the proposal before publishing it. '
+        'If "Open email" does nothing, copy the text and paste it into a message to:',
+  );
+  String get openEmailApp => _t('Abrir e-mail', 'Open email');
+  String get copyText => _t('Copiar texto', 'Copy text');
+  String get proposalCopied => _t('Texto copiado.', 'Text copied.');
+  String get proposalTo => _t('Para', 'To');
+  String get proposalSubjectLabel => _t('Assunto', 'Subject');
   String get proposalSubject => _t('Proposta de evento', 'Event proposal');
 
   /// The message a person fills in to propose an event. Plain lines, so a

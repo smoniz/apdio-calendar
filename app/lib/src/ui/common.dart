@@ -47,16 +47,52 @@ Uri proposalUri(String address, S s) => Uri(
       '&body=${Uri.encodeComponent(s.proposalBody)}',
 );
 
-Future<void> proposeEvent(BuildContext context, String address) async {
-  final messenger = ScaffoldMessenger.of(context);
+/// The same message as plain text, for people who use webmail: a `mailto:`
+/// link does nothing on a computer that has no email program set up.
+String proposalText(String address, S s) =>
+    '${s.proposalTo}: $address\n${s.proposalSubjectLabel}: ${s.proposalSubject}\n\n${s.proposalBody}';
+
+/// Explains how to propose an event and offers two ways to write the message:
+/// the email app, or a copy of the text to paste into any email.
+Future<void> proposeEvent(BuildContext context, String address) {
   final s = S.of(context);
-  var opened = false;
-  try {
-    opened = await launchUrl(proposalUri(address, s), mode: LaunchMode.externalApplication);
-  } on PlatformException {
-    opened = false;
-  }
-  if (!opened) messenger.showSnackBar(SnackBar(content: Text(s.noEmailApp)));
+  return showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(s.proposeEvent),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [Text(s.proposalHelp), const SizedBox(height: 12), SelectableText(address)],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            await Clipboard.setData(ClipboardData(text: proposalText(address, s)));
+            messenger.showSnackBar(SnackBar(content: Text(s.proposalCopied)));
+          },
+          child: Text(s.copyText),
+        ),
+        FilledButton(
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            var opened = false;
+            try {
+              opened = await launchUrl(
+                proposalUri(address, s),
+                mode: LaunchMode.externalApplication,
+              );
+            } on PlatformException {
+              opened = false;
+            }
+            if (!opened) messenger.showSnackBar(SnackBar(content: Text(s.noEmailApp)));
+          },
+          child: Text(s.openEmailApp),
+        ),
+      ],
+    ),
+  );
 }
 
 /// An event image from the verified cache, or a neutral placeholder while it

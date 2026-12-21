@@ -8,6 +8,7 @@ import 'package:apdio_calendar/src/models.dart';
 import 'package:apdio_calendar/src/strings.dart';
 import 'package:apdio_calendar/src/ui/common.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -246,6 +247,25 @@ void main() {
     await tester.pumpWidget(ApdioApp(state: state));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Propose an event'), findsOneWidget);
+
+    // A mailto link does nothing on a computer without an email program, so
+    // the button first shows the address and a way to copy the message.
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
+      return null;
+    });
+    await tester.tap(find.byTooltip('Propose an event'));
+    await tester.pumpAndSettle();
+    expect(find.text('events@example.org'), findsOneWidget);
+    expect(find.text('Open email'), findsOneWidget);
+    await tester.tap(find.text('Copy text'));
+    await tester.pumpAndSettle();
+    expect(find.text('Text copied.'), findsOneWidget);
+    expect(copied, startsWith('To: events@example.org\nSubject: Event proposal\n\n'));
+    expect(copied, contains('Title: '));
   });
 
   test('the proposal link is an email draft with the fields to fill in', () {
