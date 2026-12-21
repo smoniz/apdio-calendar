@@ -177,6 +177,38 @@ void main() {
     expect(find.textContaining('Past events'), findsNothing);
   });
 
+  testWidgets('featured card without a picture fits a long title', (tester) async {
+    final year = DateTime.now().year + 1;
+    final state = AppState(repository: PictureRepository(), store: MemoryStore())
+      ..language = 'en'
+      ..feed = Feed.from({
+        'schema': 1,
+        'generated': '2026-12-21T12:00:00Z',
+        'taxonomies': {
+          'type': {'workshop': {'pt': 'Workshop', 'en': 'Workshop'}},
+        },
+        'events': [
+          {
+            'id': 'long',
+            'title': {'pt': 'Um título muito comprido ' * 8},
+            'type': 'workshop',
+            'format': 'online',
+            'status': 'scheduled',
+            'all_day': true,
+            'start': '$year-03-21',
+            'end': '$year-03-23',
+            'organiser': {'name': 'APDIO', 'type': 'apdio'},
+            'language': ['pt'],
+            'featured': true,
+          },
+        ],
+      });
+    await tester.pumpWidget(ApdioApp(state: state));
+    await tester.pumpAndSettle();
+    expect(find.text('Featured'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('event pictures: thumbnail in the agenda, large picture with alt text on the event page', (tester) async {
     final repository = PictureRepository();
     final state = AppState(repository: repository, store: MemoryStore())

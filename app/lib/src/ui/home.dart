@@ -144,7 +144,8 @@ class _AgendaPageState extends State<AgendaPage> {
                 if (featured.isNotEmpty) ...[
                   _SectionTitle(s.featured),
                   SizedBox(
-                    height: 188,
+                    // Room for a picture only when a featured event has one.
+                    height: featured.any((e) => e.image != null) ? 188 : 144,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
