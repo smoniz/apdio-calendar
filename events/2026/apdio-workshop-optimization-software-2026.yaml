@@ -1,0 +1,52 @@
+# Source: https://www.apdio.pt/blog/2026/03/03/2026-apdio-workshop-optimization-software-practice/, read on 2026-12-21.
+id: apdio-workshop-optimization-software-2026
+title:
+  pt: "2026 APDIO Workshop: Optimization Software & Practice"
+summary:
+  pt: Workshop presencial dedicado a software de otimização, com empresas, academia e profissionais que trabalham com solvers e ferramentas de otimização.
+  en: In-person workshop dedicated to optimization software, bringing together companies, academic and industry professionals who work with optimization solvers and tools.
+description:
+  # Portuguese text translated from the English source.
+  pt: |-
+    Um dia prático para explorar boas práticas de modelação, comparar abordagens e perceber “o que está por trás do solver”, com forte foco em conclusões práticas. Haverá também tempo para perguntas e respostas e para networking.
+
+    Programa:
+    - 11h00–11h45: Teresa Bianchi de Aguiar (LTP) e Frédéric Baumann (Gurobi): Solving complex business problems with mathematical modelling with Gurobi
+    - 11h45–12h30: Julien Darlay (Hexaly): Hybrid Optimization Solver
+    - 12h30–14h00: Almoço
+    - 14h00–15h30: João Pedroso (FCUP) e João Dionísio (FCUP): Modeling languages: alpha and omega
+    - 15h30–16h00: Pausa para café
+    - 16h00–18h00: João Dionísio (FCUP): Hands-on SCIP practical session
+  en: |-
+    A hands-on day to explore best modeling practices, compare approaches, and understand “what’s behind the solver”, with a strong focus on practical takeaways. There will also be time for direct Q&A and networking.
+
+    Agenda:
+    - 11h00–11h45: Teresa Bianchi de Aguiar (LTP) and Frédéric Baumann (Gurobi): Solving complex business problems with mathematical modelling with Gurobi
+    - 11h45–12h30: Julien Darlay (Hexaly): Hybrid Optimization Solver
+    - 12h30–14h00: Lunch
+    - 14h00–15h30: João Pedroso (FCUP) and João Dionísio (FCUP): Modeling languages: alpha and omega
+    - 15h30–16h00: Coffee break
+    - 16h00–18h00: João Dionísio (FCUP): Hands-on SCIP practical session
+type: workshop
+format: in-person
+status: scheduled
+start: 2026-03-27T11:00
+end: 2026-03-27T18:00
+timezone: Europe/Lisbon
+organiser:
+  name: APDIO
+  type: apdio
+  website: https://www.apdio.pt/
+venue:
+  name: Universidade do Minho, Campus de Gualtar
+  city: Braga
+  region: norte
+  country: PT
+website: https://www.apdio.pt/blog/2026/03/03/2026-apdio-workshop-optimization-software-practice/
+registration_url: https://forms.gle/FXzdCirSzbn5Siad7
+language: [en]
+audience: [researchers, industry, students]
+topics: [optimisation]
+important_dates:
+  - kind: registration-close
+    date: 2026-03-10

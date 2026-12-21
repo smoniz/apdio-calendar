@@ -1,0 +1,8 @@
+dist/
+__pycache__/
+*.pyc
+.env
+*.key
+
+# Event pictures waiting for confirmation of the right to publish them.
+pending-images/

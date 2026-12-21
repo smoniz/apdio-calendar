@@ -1,0 +1,62 @@
+# Taxonomies used to tag events. Keys are the values written in event files;
+# the pt/en labels are what the app shows. Changing this file needs maintainer review.
+
+type:
+  national-congress: {pt: Congresso nacional (IO), en: National congress (IO)}
+  conference: {pt: Conferência, en: Conference}
+  workshop: {pt: Workshop, en: Workshop}
+  seminar: {pt: Seminário, en: Seminar}
+  school: {pt: Escola de verão ou inverno, en: Summer or winter school}
+  course: {pt: Curso ou formação, en: Course or training}
+  webinar: {pt: Webinar, en: Webinar}
+  prize-call: {pt: Prémio ou concurso, en: Prize or award call}
+  call-for-papers: {pt: Chamada de trabalhos, en: Call for papers}
+  general-assembly: {pt: Assembleia geral, en: General assembly}
+  newsletter: {pt: Boletim, en: Newsletter (Boletim)}
+
+# Starting values; the final list is to be confirmed by the APDIO board.
+topic:
+  optimisation: {pt: Otimização, en: Optimisation}
+  combinatorial-optimisation: {pt: Otimização combinatória, en: Combinatorial optimisation}
+  scheduling: {pt: Escalonamento, en: Scheduling}
+  logistics: {pt: Logística e cadeia de abastecimento, en: Logistics and supply chain}
+  healthcare: {pt: Saúde, en: Healthcare}
+  energy: {pt: Energia, en: Energy}
+  data-science: {pt: Ciência de dados e aprendizagem automática, en: Data science and machine learning}
+  simulation: {pt: Simulação, en: Simulation}
+  multicriteria: {pt: Decisão multicritério, en: Multicriteria decision}
+  game-theory: {pt: Teoria dos jogos, en: Game theory}
+  education: {pt: Ensino de IO, en: Education in OR}
+
+audience:
+  members: {pt: Sócios da APDIO, en: APDIO members}
+  students: {pt: Estudantes, en: Students}
+  researchers: {pt: Investigadores, en: Researchers}
+  industry: {pt: Indústria, en: Industry}
+  public: {pt: Público em geral, en: General public}
+
+organiser_type:
+  apdio: {pt: APDIO, en: APDIO}
+  apdio-supported: {pt: Apoiado pela APDIO, en: APDIO-supported}
+  euro-ifors: {pt: EURO / IFORS / grupo de trabalho, en: EURO / IFORS / working group}
+  member-institution: {pt: Instituição sócia, en: Member institution}
+  other: {pt: Outro, en: Other}
+
+region:
+  norte: {pt: Norte, en: Norte}
+  centro: {pt: Centro, en: Centro}
+  lisboa: {pt: Lisboa, en: Lisboa}
+  alentejo: {pt: Alentejo, en: Alentejo}
+  algarve: {pt: Algarve, en: Algarve}
+  acores: {pt: Açores, en: Açores}
+  madeira: {pt: Madeira, en: Madeira}
+  online: {pt: Online, en: Online}
+  international: {pt: Internacional, en: International}
+
+important_date:
+  call-for-papers: {pt: Chamada de trabalhos, en: Call for papers}
+  abstract: {pt: Submissão de resumos, en: Abstract deadline}
+  full-paper: {pt: Submissão de artigos, en: Full paper deadline}
+  acceptance: {pt: Notificação de aceitação, en: Notification of acceptance}
+  early-bird: {pt: Fim da inscrição antecipada, en: Early-bird ends}
+  registration-close: {pt: Fecho das inscrições, en: Registration closes}

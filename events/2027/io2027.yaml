@@ -1,0 +1,78 @@
+# Source: https://www.apdio.pt/io2027/ (pages Datas, Local do Congresso, Registo), read on 2026-12-21.
+id: io2027
+title:
+  pt: IO2027 – XXV Congresso da Associação Portuguesa de Investigação Operacional
+  en: IO2027 – XXV Congress of the Portuguese Operational Research Society
+summary:
+  pt: "Tema: “Investigação Operacional em tempo real: decidir à velocidade dos dados”."
+  en: "Theme: “Operational Research in real time: deciding at the speed of data”."
+description:
+  pt: |-
+    O Congresso da APDIO é o evento nacional que reúne todos os interessados em Investigação Operacional, para aprofundar os conhecimentos sobre recentes desenvolvimentos teóricos, metodológicos e de aplicações da Investigação Operacional.
+
+    Realiza-se no campus II da Universidade de Leiria e Oeste, nos edifícios da Escola de Tecnologia e Gestão.
+
+    Inscrição até 21 de fevereiro / entre 22 de fevereiro e 15 de março:
+    - Sócios APDIO: 350 € / 400 €
+    - Não sócios APDIO: 480 € / 530 €
+    - Estudantes sócios APDIO: 235 € / 285 €
+    - Estudantes não sócios APDIO: 285 € / 335 €
+    - Sócios SOBRAPO ou SEIO: 350 € / 400 €
+    - Estudantes sócios SOBRAPO ou SEIO: 235 € / 285 €
+    - Acompanhantes: 80 € / 100 €
+
+    A inscrição inclui acesso a todas as sessões, material do congresso, coffee breaks, almoços, programa social e Jantar do Congresso. Para sócios da APDIO, o preço inclui o pagamento da quota.
+  # English text translated from the Portuguese pages, not taken from the source.
+  en: |-
+    The APDIO Congress is the national event that brings together everyone interested in Operational Research, to deepen knowledge of recent theoretical, methodological and applied developments in Operational Research.
+
+    It takes place at Campus II of Universidade de Leiria e Oeste, in the buildings of Escola de Tecnologia e Gestão.
+
+    Registration until 21 February / from 22 February to 15 March:
+    - APDIO members: €350 / €400
+    - Non-members: €480 / €530
+    - Student APDIO members: €235 / €285
+    - Student non-members: €285 / €335
+    - SOBRAPO or SEIO members: €350 / €400
+    - Student SOBRAPO or SEIO members: €235 / €285
+    - Accompanying persons: €80 / €100
+
+    Registration includes access to all sessions, congress materials, coffee breaks, lunches, the social programme and the Congress Dinner. For APDIO members, the price includes the membership fee.
+type: national-congress
+format: in-person
+status: scheduled
+start: 2027-03-21
+end: 2027-03-23
+timezone: Europe/Lisbon
+organiser:
+  name: APDIO
+  type: apdio
+  website: https://www.apdio.pt/
+venue:
+  name: Escola de Tecnologia e Gestão, Campus II, Universidade de Leiria e Oeste
+  city: Leiria
+  region: centro
+  country: PT
+  latitude: 39.73422
+  longitude: -8.82169
+website: https://www.apdio.pt/io2027/
+registration_url: https://www.apdio.pt/io2027/registo/
+prices:
+  member: 350
+  non_member: 480
+  student: 235
+language: [pt, en]
+audience: [members, students, researchers, industry]
+important_dates:
+  - kind: abstract
+    date: 2027-01-25
+    note:
+      pt: Submissões EstudIO (de 2/11/2026 a 25/1/2027)
+      en: EstudIO submissions (2 Nov 2026 to 25 Jan 2027)
+  - kind: abstract
+    date: 2027-02-01
+  - kind: acceptance
+    date: 2027-02-13
+  - kind: early-bird
+    date: 2027-02-21
+featured: true

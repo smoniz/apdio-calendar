@@ -1,0 +1,53 @@
+# Source: https://www.apdio.pt/blog/2026/04/10/optimization-2026/, read on 2026-12-21.
+id: optimization-2026
+title:
+  pt: Optimization 2026
+summary:
+  pt: 11.ª edição da série de conferências internacionais de Otimização, realizada de três em três anos em Portugal, sob os auspícios da APDIO.
+  en: 11th edition of a series of Optimization international conferences held every three years in Portugal, under the auspices of APDIO.
+description:
+  # Portuguese text translated from the English source.
+  pt: |-
+    Este encontro pretende reunir investigadores e profissionais com interesses comuns em otimização.
+
+    Oradores plenários:
+    - Adam N. Letchford, Lancaster University, Reino Unido
+    - Boglárka G-Tóth, University of Szeged, Hungria
+    - Claudia Archetti, University of Brescia, Itália
+    - Dick den Hertog, University of Amsterdam, Países Baixos
+    - Gabriela Eichfelder, Technische Universität Ilmenau, Alemanha
+    - Tom Van Woensel, Eindhoven University of Technology, Países Baixos
+  en: |-
+    This meeting aims to bring together researchers and practitioners with common interests in optimization.
+
+    Plenary speakers:
+    - Adam N. Letchford, Lancaster University, United Kingdom
+    - Boglárka G-Tóth, University of Szeged, Hungary
+    - Claudia Archetti, University of Brescia, Italy
+    - Dick den Hertog, University of Amsterdam, Netherlands
+    - Gabriela Eichfelder, Technische Universität Ilmenau, Germany
+    - Tom Van Woensel, Eindhoven University of Technology, Netherlands
+type: conference
+format: in-person
+status: scheduled
+start: 2026-07-20
+end: 2026-07-22
+timezone: Europe/Lisbon
+organiser:
+  name: ISEG, Universidade de Lisboa
+  type: apdio-supported
+venue:
+  name: ISEG, Universidade de Lisboa
+  city: Lisboa
+  region: lisboa
+  country: PT
+website: https://optimization2026.iseg.ulisboa.pt/
+language: [en]
+audience: [researchers, industry]
+topics: [optimisation]
+important_dates:
+  - kind: abstract
+    date: 2026-04-20
+    note:
+      pt: Submissão de resumos ou propostas de sessão
+      en: Abstract submission or session proposal
