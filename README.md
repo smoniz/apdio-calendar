@@ -125,6 +125,22 @@ On Linux, if the Android emulator closes when the app starts, run it with
 iOS builds need macOS with Xcode (a Mac, Codemagic, or a GitHub macOS runner).
 Android builds need the Android SDK and a JDK.
 
+## Android release build
+
+```
+cd app
+flutter build apk --release \
+  --dart-define=FEED_URL=https://smoniz.github.io/apdio-calendar/ \
+  --dart-define=FEED_PUBLIC_KEY=6EY5dw9Y8n/gLMSwCPHUwxBIbDJQl7vW2TGBIou5+Jk=
+```
+
+The build signs with the upload keystore named in `app/android/key.properties`
+(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). That file and the
+keystore are never committed; keep the keystore outside the repository and keep a
+backup of it and of its password. Android installs an update only when it is
+signed with the same key as the installed app. Without `key.properties` the
+build is signed with the debug key and must not be distributed.
+
 ## Security setup on GitHub
 
 These settings live on GitHub, not in the files.
