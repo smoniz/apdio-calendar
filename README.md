@@ -125,22 +125,33 @@ On Linux, if the Android emulator closes when the app starts, run it with
 iOS builds need macOS with Xcode (a Mac, Codemagic, or a GitHub macOS runner).
 Android builds need the Android SDK and a JDK.
 
-## Security setup still to do on GitHub
+## Security setup on GitHub
 
-These settings live in the GitHub organisation, not in the files, and are required
-before the first public release:
+These settings live on GitHub, not in the files.
 
-- Create the repository in an organisation owned by APDIO, with two-factor
-  authentication required for all members (security keys or passkeys).
-- Protect `main`: pull request required, one approval from a code owner, signed
-  commits, no force pushes, no bypass for administrators.
-- Put the real team names in [.github/CODEOWNERS](.github/CODEOWNERS). Moderators own
-  `events/`; only maintainers own the schema, the tools and the workflows.
-- Create the `publish` environment with required reviewers. Run `python tools/keygen.py`
-  on a trusted machine and store the private key there as the secret `APDIO_SIGNING_KEY`.
-- Enable GitHub Pages with "GitHub Actions" as the source, or point the deploy job at
-  another CDN. GitHub Pages cannot set response headers such as HSTS; a CDN such as
-  Cloudflare Pages can.
+Set up for the pilot (decisions of 2026-12-21):
+
+- The repository is under the owner's personal account. The owner is the only
+  code owner in [.github/CODEOWNERS](.github/CODEOWNERS).
+- The `publish` environment holds the signing key as the secret
+  `APDIO_SIGNING_KEY` and requires the owner's approval for every publish.
+- `main` is protected: pull request required, the `validate` and `app` checks
+  must pass, no force pushes. The owner can bypass this in an emergency.
+- GitHub Pages serves the feed, with "GitHub Actions" as the source, at
+  <https://smoniz.github.io/apdio-calendar/>.
+- The app accepts only feeds signed with the public key
+  `6EY5dw9Y8n/gLMSwCPHUwxBIbDJQl7vW2TGBIou5+Jk=`.
+
+Still to do before a public store release:
+
+- Decide the final home of the feed: an organisation owned by APDIO, or an APDIO
+  web address in front of the feed. The feed address is compiled into the app, so
+  it must be final before the app reaches the stores.
+- In an organisation: require two-factor authentication for all members, give
+  `events/` to a moderators team and the rest to a maintainers team, require one
+  approval from a code owner, and remove the bypass for administrators.
+- GitHub Pages cannot set response headers such as HSTS; a CDN such as Cloudflare
+  Pages can.
 - Enable Dependabot for `pip` and `github-actions`. Actions are pinned to commit hashes.
 
 ## Before the first public release

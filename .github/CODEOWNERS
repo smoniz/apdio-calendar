@@ -1,8 +1,9 @@
-# Replace the team names with the real teams of the APDIO GitHub organisation.
-# Moderators approve events; only maintainers approve changes to the pipeline.
-/events/    @apdio/moderators
-/schema/    @apdio/maintainers
-/tools/     @apdio/maintainers
-/tests/     @apdio/maintainers
-/.github/   @apdio/maintainers
-/requirements.txt  @apdio/maintainers
+# Pilot: the repository owner reviews everything.
+# When the project moves to an APDIO organisation, give /events/ to a moderators
+# team and everything else to a maintainers team.
+/events/    @smoniz
+/schema/    @smoniz
+/tools/     @smoniz
+/tests/     @smoniz
+/.github/   @smoniz
+/requirements.txt  @smoniz
