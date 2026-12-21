@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:add_2_calendar/add_2_calendar.dart' as calendar;
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -91,11 +92,13 @@ class EventDetailPage extends StatelessWidget {
                   label: Text(s.register),
                   onPressed: () => openLink(context, event.registrationUrl!),
                 ),
-              FilledButton.tonalIcon(
-                icon: const Icon(Icons.event_available),
-                label: Text(s.addToCalendar),
-                onPressed: () => _addToCalendar(event, s),
-              ),
+              // The browser version has no access to a calendar app.
+              if (!kIsWeb)
+                FilledButton.tonalIcon(
+                  icon: const Icon(Icons.event_available),
+                  label: Text(s.addToCalendar),
+                  onPressed: () => _addToCalendar(event, s),
+                ),
               if (venue != null)
                 OutlinedButton.icon(
                   icon: const Icon(Icons.map),
@@ -133,9 +136,7 @@ class EventDetailPage extends StatelessWidget {
                 dense: true,
                 leading: const Icon(Icons.flag_outlined),
                 title: Text(taxonomies.label('important_date', item.kind, s.lang)),
-                subtitle: Text(
-                  [s.day(item.date), ?item.note?.of(s.lang)].join(' · '),
-                ),
+                subtitle: Text([s.day(item.date), ?item.note?.of(s.lang)].join(' · ')),
               ),
           ],
           if (prices != null) ...[

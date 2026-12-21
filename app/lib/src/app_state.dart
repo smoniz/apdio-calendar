@@ -32,13 +32,16 @@ class SecureLocalStore implements LocalStore {
 
 /// Feed, favourites and preferences shared by all screens.
 class AppState extends ChangeNotifier {
-  AppState({required this.repository, required this.store, this.scheduler});
+  AppState({required this.repository, required this.store, this.scheduler, this.proposalEmail});
 
   final FeedRepository repository;
   final LocalStore store;
 
   /// Null where notifications are not available (for example in tests).
   final ReminderScheduler? scheduler;
+
+  /// Where event proposals are sent; null hides "Propose an event".
+  final String? proposalEmail;
 
   Feed? feed;
   bool loading = false;
@@ -55,8 +58,7 @@ class AppState extends ChangeNotifier {
 
   List<Event> get events => feed?.events ?? const [];
 
-  List<Event> get favouriteEvents =>
-      events.where((e) => favourites.contains(e.id)).toList();
+  List<Event> get favouriteEvents => events.where((e) => favourites.contains(e.id)).toList();
 
   /// Shows what is on the device first, then fetches the current feed.
   Future<void> start() async {
@@ -130,7 +132,9 @@ class AppState extends ChangeNotifier {
               favourites: favourites,
               offset: offset,
               now: DateTime.now(),
-              lang: language ?? (PlatformDispatcher.instance.locale.languageCode == 'en' ? 'en' : 'pt'),
+              lang:
+                  language ??
+                  (PlatformDispatcher.instance.locale.languageCode == 'en' ? 'en' : 'pt'),
               taxonomies: feed.taxonomies,
             ),
     );

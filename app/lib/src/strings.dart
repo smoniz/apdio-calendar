@@ -68,9 +68,11 @@ class S {
   String get saved => _t('Guardado', 'Saved');
   String get language => _t('Idioma', 'Language');
   String get reminders => _t('Lembretes', 'Reminders');
-  String get remindersHint => _t(
-    'Para eventos guardados e os seus prazos.',
-    'For saved events and their deadlines.',
+  String get remindersHint =>
+      _t('Para eventos guardados e os seus prazos.', 'For saved events and their deadlines.');
+  String get remindersPhoneOnly => _t(
+    'Só na aplicação para telemóvel. A versão no navegador não envia lembretes.',
+    'Only in the phone app. The browser version sends no reminders.',
   );
   String get remindersOff => _t('Desligados', 'Off');
   String reminderOffset(Duration offset) => switch (offset.inHours) {
@@ -110,6 +112,46 @@ class S {
   String get freeOnly => _t('Só eventos gratuitos', 'Free events only');
   String get dates => _t('Datas', 'Dates');
   String get anyDate => _t('Qualquer data', 'Any date');
+  String get proposeEvent => _t('Propor evento', 'Propose an event');
+  String get noEmailApp =>
+      _t('Não foi possível abrir a aplicação de e-mail.', 'Could not open the email app.');
+  String get proposalSubject => _t('Proposta de evento', 'Event proposal');
+
+  /// The message a person fills in to propose an event. Plain lines, so a
+  /// moderator can copy them into an event file.
+  String get proposalBody => _t(
+    'Preencha o que souber e envie. A APDIO revê a proposta antes de a publicar.\n\n'
+        'Título: \n'
+        'Tipo (congresso, conferência, workshop, seminário, curso, outro): \n'
+        'Data e hora de início: \n'
+        'Data e hora de fim: \n'
+        'Formato (presencial, online, híbrido): \n'
+        'Local e cidade: \n'
+        'Organizador: \n'
+        'Página do evento (https://): \n'
+        'Página de inscrição (https://): \n'
+        'Língua do evento: \n'
+        'Preço: \n'
+        'Prazos importantes: \n'
+        'Descrição curta: \n\n'
+        'O seu nome e contacto: \n',
+    'Fill in what you know and send. APDIO reviews the proposal before publishing it.\n\n'
+        'Title: \n'
+        'Type (congress, conference, workshop, seminar, course, other): \n'
+        'Start date and time: \n'
+        'End date and time: \n'
+        'Format (in person, online, hybrid): \n'
+        'Venue and city: \n'
+        'Organiser: \n'
+        'Event page (https://): \n'
+        'Registration page (https://): \n'
+        'Event language: \n'
+        'Price: \n'
+        'Important deadlines: \n'
+        'Short description: \n\n'
+        'Your name and contact: \n',
+  );
+
   String get linkFailed => _t('Não foi possível abrir a ligação.', 'Could not open the link.');
   String updated(DateTime when) =>
       '${_t('Atualizado em', 'Updated')} ${DateFormat.yMMMd(_locale).add_Hm().format(when.toLocal())}';
@@ -138,8 +180,7 @@ class S {
     for (var i = 1; i <= 7; i++) DateFormat.E(_locale).format(DateTime(2024, 1, i)),
   ];
 
-  String price(double value) =>
-      NumberFormat.currency(locale: _locale, symbol: '€').format(value);
+  String price(double value) => NumberFormat.currency(locale: _locale, symbol: '€').format(value);
 
   /// "21 – 23 mar 2027", "6 nov 2026, 09:30 – 17:00", shown in the device time zone.
   String when(Event event) {
@@ -148,9 +189,7 @@ class S {
     final sameDay = start.year == end.year && start.month == end.month && start.day == end.day;
     if (event.allDay) {
       if (sameDay) return day(start);
-      final first = start.year == end.year
-          ? DateFormat.MMMd(_locale).format(start)
-          : day(start);
+      final first = start.year == end.year ? DateFormat.MMMd(_locale).format(start) : day(start);
       return '$first – ${day(end)}';
     }
     final time = DateFormat.Hm(_locale);

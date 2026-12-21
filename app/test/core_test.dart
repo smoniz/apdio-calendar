@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:apdio_calendar/src/event_filter.dart';
+import 'package:apdio_calendar/src/feed_cache_io.dart';
 import 'package:apdio_calendar/src/feed_repository.dart';
 import 'package:apdio_calendar/src/feed_verifier.dart';
 import 'package:apdio_calendar/src/models.dart';
@@ -13,7 +14,8 @@ import 'package:http/testing.dart';
 
 /// A feed signed by the Python pipeline (tools/build.py) with a throwaway key.
 List<int> fixture(String name) => File('test/fixtures/$name').readAsBytesSync();
-List<int> get fixtureKey => base64.decode(File('test/fixtures/public_key.txt').readAsStringSync().trim());
+List<int> get fixtureKey =>
+    base64.decode(File('test/fixtures/public_key.txt').readAsStringSync().trim());
 
 Map<String, Object?> eventJson({
   String id = 'or-healthcare',
@@ -37,7 +39,8 @@ Map<String, Object?> eventJson({
 };
 
 /// Signs a feed the way the pipeline does, with a key made for the test.
-Future<({List<int> manifest, List<int> signature, List<int> events, List<int> publicKey})> signedFeed(
+Future<({List<int> manifest, List<int> signature, List<int> events, List<int> publicKey})>
+signedFeed(
   SimpleKeyPair key, {
   String generated = '2026-12-21T12:00:00Z',
   List<Map<String, Object?>>? events,
@@ -170,7 +173,7 @@ void main() {
     Future<FeedRepository> repository({Uri? baseUrl}) async => FeedRepository(
       baseUrl: baseUrl ?? Uri.parse('https://calendar.example/feed/'),
       publicKey: (await key.extractPublicKey()).bytes,
-      cacheDir: dir,
+      cache: FileFeedCache(dir),
       client: MockClient((request) async {
         final body = served[request.url.path];
         return body == null ? http.Response('', 404) : http.Response.bytes(body, 200);
@@ -189,7 +192,7 @@ void main() {
       expect(await repo.cached(), isNull);
       expect((await repo.refresh()).events, hasLength(1));
       served = {};
-      await expectLater(repo.refresh(), throwsA(isA<HttpException>()));
+      await expectLater(repo.refresh(), throwsA(isA<http.ClientException>()));
       expect((await repo.cached())!.events.single.id, 'or-healthcare');
     });
 
@@ -225,7 +228,9 @@ void main() {
       final bytes = fixture(thumb.path);
       final repo = await repository();
 
-      served = {'/feed/${thumb.path}': [...bytes]..[bytes.length ~/ 2] ^= 1};
+      served = {
+        '/feed/${thumb.path}': [...bytes]..[bytes.length ~/ 2] ^= 1,
+      };
       expect(await repo.image(thumb), isNull, reason: 'tampered image');
 
       served = {'/feed/${thumb.path}': bytes};
@@ -239,7 +244,9 @@ void main() {
       expect(await (await repository()).image(thumb), isNull, reason: 'damaged cache, no network');
 
       File('${dir.path}/img/${thumb.sha256}.jpg').writeAsBytesSync(bytes);
-      await offline.pruneImages(Feed(generated: DateTime.utc(2026), taxonomies: const Taxonomies({}), events: const []));
+      await offline.pruneImages(
+        Feed(generated: DateTime.utc(2026), taxonomies: const Taxonomies({}), events: const []),
+      );
       expect(File('${dir.path}/img/${thumb.sha256}.jpg').existsSync(), isFalse);
     });
 
@@ -271,7 +278,13 @@ void main() {
     test('wrong types are rejected', () {
       expect(() => Event.from({...eventJson(), 'title': 'text'}), throwsFormatException);
       expect(() => Event.from({...eventJson(), 'id': '../x'}), throwsFormatException);
-      expect(() => Event.from({...eventJson(), 'topics': [1]}), throwsFormatException);
+      expect(
+        () => Event.from({
+          ...eventJson(),
+          'topics': [1],
+        }),
+        throwsFormatException,
+      );
       expect(() => Event.from({...eventJson(), 'all_day': 'yes'}), throwsFormatException);
       expect(() => Feed.from({'schema': 2}), throwsFormatException);
     });
@@ -279,7 +292,10 @@ void main() {
     test('image entries must stay inside the feed img folder', () {
       Map<String, Object?> image(String path, {String? sha}) {
         final file = {'path': path, 'sha256': sha ?? 'a' * 64, 'width': 256, 'height': 256};
-        return {...eventJson(), 'image': {'large': file, 'thumb': file}};
+        return {
+          ...eventJson(),
+          'image': {'large': file, 'thumb': file},
+        };
       }
 
       expect(Event.from(image('img/io2027.thumb.0a1b2c3d4e5f.jpg')).image, isNotNull);
@@ -347,7 +363,11 @@ void main() {
     });
 
     test('activeCount and clearing dates', () {
-      final filter = EventFilter(types: const {'workshop'}, from: DateTime(2027), to: DateTime(2027, 2));
+      final filter = EventFilter(
+        types: const {'workshop'},
+        from: DateTime(2027),
+        to: DateTime(2027, 2),
+      );
       expect(filter.activeCount, 2);
       expect(filter.copyWith(from: () => null, to: () => null).activeCount, 1);
     });

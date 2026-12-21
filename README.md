@@ -131,8 +131,14 @@ Android builds need the Android SDK and a JDK.
 cd app
 flutter build apk --release \
   --dart-define=FEED_URL=https://smoniz.github.io/apdio-calendar/ \
-  --dart-define=FEED_PUBLIC_KEY=6EY5dw9Y8n/gLMSwCPHUwxBIbDJQl7vW2TGBIou5+Jk=
+  --dart-define=FEED_PUBLIC_KEY=6EY5dw9Y8n/gLMSwCPHUwxBIbDJQl7vW2TGBIou5+Jk= \
+  --dart-define=PROPOSAL_EMAIL=apdio.vp.communication@euro-online.org
 ```
+
+`PROPOSAL_EMAIL` is optional. When set, the app shows "Propose an event", which
+opens the person's own email app with a message to fill in and send to that
+address. The app itself sends nothing; a moderator turns the proposal into an
+event file.
 
 The build signs with the upload keystore named in `app/android/key.properties`
 (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). That file and the
@@ -140,6 +146,30 @@ keystore are never committed; keep the keystore outside the repository and keep 
 backup of it and of its password. Android installs an update only when it is
 signed with the same key as the installed app. Without `key.properties` the
 build is signed with the debug key and must not be distributed.
+
+## Browser version (for testers)
+
+The same code also builds as a website, so people can try the app without
+installing anything: <https://smoniz.github.io/apdio-calendar/app/>. The
+Publish workflow builds it in a job that never sees the signing key and serves
+it next to the feed. To build it by hand:
+
+```
+cd app
+flutter build web --release --base-href /apdio-calendar/app/ \
+  --dart-define=FEED_URL=https://smoniz.github.io/apdio-calendar/ \
+  --dart-define=FEED_PUBLIC_KEY=6EY5dw9Y8n/gLMSwCPHUwxBIbDJQl7vW2TGBIou5+Jk= \
+  --dart-define=PROPOSAL_EMAIL=apdio.vp.communication@euro-online.org
+```
+
+It verifies the feed signature like the phone app and keeps favourites in the
+browser only. It differs from the phone app in these ways:
+
+- No reminders, and no "Add to calendar" button.
+- No offline copy: the feed is downloaded and verified on every visit.
+- The check that refuses an older signed feed lasts only while the page is open.
+
+It is a way to try the screens, not a replacement for testing on a phone.
 
 ## Security setup on GitHub
 

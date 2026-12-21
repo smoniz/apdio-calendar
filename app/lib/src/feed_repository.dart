@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as hash;
 import 'package:http/http.dart' as http;
 
+import 'feed_cache.dart';
 import 'feed_verifier.dart';
 import 'models.dart';
 
@@ -14,7 +14,7 @@ class FeedRepository {
   FeedRepository({
     required this.baseUrl,
     required this.publicKey,
-    required this.cacheDir,
+    required this.cache,
     http.Client? client,
     this.allowInsecureHost = false,
   }) : _client = client ?? http.Client();
@@ -22,7 +22,7 @@ class FeedRepository {
   /// Folder of the published feed, for example `https://calendar.example/`.
   final Uri baseUrl;
   final List<int> publicKey;
-  final Directory cacheDir;
+  final FeedCache cache;
 
   /// Lets a debug build read a feed served from the developer's machine.
   final bool allowInsecureHost;
@@ -39,7 +39,7 @@ class FeedRepository {
   final _images = <String, Future<Uint8List?>>{};
   static const _maxImageBytes = 3 << 20;
 
-  File _imageFile(ImageFile image) => File('${cacheDir.path}/img/${image.sha256}.jpg');
+  String _imageName(ImageFile image) => 'img/${image.sha256}.jpg';
 
   /// The bytes of an event image, or null when it cannot be had right now.
   ///
@@ -53,29 +53,20 @@ class FeedRepository {
 
   Future<Uint8List?> _loadImage(ImageFile image) async {
     bool matches(List<int> bytes) => hash.sha256.convert(bytes).toString() == image.sha256;
-    final file = _imageFile(image);
+    final name = _imageName(image);
     try {
-      if (await file.exists()) {
-        final cached = await file.readAsBytes();
-        if (matches(cached)) return cached;
-        await file.delete();
+      final cached = await cache.read(name);
+      if (cached != null) {
+        if (matches(cached)) return Uint8List.fromList(cached);
+        await cache.delete(name);
       }
       if (baseUrl.scheme != 'https' && !allowInsecureHost) return null;
       final bytes = Uint8List.fromList(await _download(image.path, _maxImageBytes));
       if (!matches(bytes)) return null;
-      await file.parent.create(recursive: true);
-      final temp = File('${file.path}.tmp');
-      await temp.writeAsBytes(bytes, flush: true);
-      await temp.rename(file.path);
+      await cache.write(name, bytes);
       return bytes;
-    } on IOException {
-      return null;
-    } on TimeoutException {
-      return null;
-    } on FeedRejected {
-      return null;
-    } on http.ClientException {
-      return null;
+    } on Exception {
+      return null; // No network, a rejected file or a full disk: show no picture.
     }
   }
 
@@ -85,26 +76,21 @@ class FeedRepository {
       for (final event in feed.events)
         if (event.image != null) ...[event.image!.large.sha256, event.image!.thumb.sha256],
     };
-    final dir = Directory('${cacheDir.path}/img');
-    try {
-      await for (final entry in dir.list()) {
-        final name = entry.uri.pathSegments.last;
-        if (entry is File && !wanted.contains(name.split('.').first)) await entry.delete();
-      }
-    } on FileSystemException {
-      // No image cache yet, or a file vanished: nothing to prune.
+    for (final name in await cache.list('img')) {
+      if (!wanted.contains(name.split('/').last.split('.').first)) await cache.delete(name);
     }
   }
 
   /// The last verified feed on the device, or null when there is none.
   Future<Feed?> cached() async {
+    final parts = <List<int>>[];
+    for (final name in _files.keys) {
+      final bytes = await cache.read(name);
+      if (bytes == null) return null;
+      parts.add(bytes);
+    }
     try {
-      final parts = [
-        for (final name in _files.keys) await File('${cacheDir.path}/$name').readAsBytes(),
-      ];
       return await _verify(parts);
-    } on FileSystemException {
-      return null;
     } on FeedRejected {
       return null; // A damaged cache is ignored and replaced on the next refresh.
     }
@@ -112,27 +98,22 @@ class FeedRepository {
 
   /// Downloads, verifies and caches the current feed.
   ///
-  /// Throws [FeedRejected] when a check fails and [IOException] or
+  /// Throws [FeedRejected] when a check fails, and [http.ClientException] or
   /// [TimeoutException] when the network does.
   Future<Feed> refresh() async {
     if (baseUrl.scheme != 'https' && !allowInsecureHost) {
       throw const FeedRejected('feed address must use https');
     }
-    final parts = [
-      for (final entry in _files.entries) await _download(entry.key, entry.value),
-    ];
+    final parts = [for (final entry in _files.entries) await _download(entry.key, entry.value)];
     final feed = await _verify(parts);
     final previous = await cached();
     if (previous != null && feed.generated.isBefore(previous.generated)) {
       // Stops an attacker from replaying an old, validly signed feed.
       throw const FeedRejected('feed is older than the one on this device');
     }
-    await cacheDir.create(recursive: true);
     var i = 0;
     for (final name in _files.keys) {
-      final temp = File('${cacheDir.path}/$name.tmp');
-      await temp.writeAsBytes(parts[i++], flush: true);
-      await temp.rename('${cacheDir.path}/$name');
+      await cache.write(name, parts[i++]);
     }
     await pruneImages(feed);
     return feed;
@@ -140,23 +121,18 @@ class FeedRepository {
 
   Future<void> clearCache() async {
     for (final name in _files.keys) {
-      final file = File('${cacheDir.path}/$name');
-      if (await file.exists()) await file.delete();
+      await cache.delete(name);
     }
   }
 
-  Future<Feed> _verify(List<List<int>> parts) => verifyFeed(
-    manifest: parts[0],
-    signature: parts[1],
-    events: parts[2],
-    publicKey: publicKey,
-  );
+  Future<Feed> _verify(List<List<int>> parts) =>
+      verifyFeed(manifest: parts[0], signature: parts[1], events: parts[2], publicKey: publicKey);
 
   Future<List<int>> _download(String name, int maxBytes) async {
     final request = http.Request('GET', fileUrl(name))..followRedirects = false;
     final response = await _client.send(request).timeout(const Duration(seconds: 20));
     if (response.statusCode != 200) {
-      throw HttpException('$name: HTTP ${response.statusCode}');
+      throw http.ClientException('$name: HTTP ${response.statusCode}', request.url);
     }
     final bytes = <int>[];
     await for (final chunk in response.stream.timeout(const Duration(seconds: 20))) {

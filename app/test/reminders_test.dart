@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:apdio_calendar/src/app_state.dart';
+import 'package:apdio_calendar/src/feed_cache.dart';
 import 'package:apdio_calendar/src/feed_repository.dart';
 import 'package:apdio_calendar/src/models.dart';
 import 'package:apdio_calendar/src/reminders.dart';
@@ -89,7 +88,11 @@ Feed feed() => Feed.from({
   ],
 });
 
-List<Reminder> plan(Set<String> favourites, {Duration offset = const Duration(days: 1), String lang = 'en'}) {
+List<Reminder> plan(
+  Set<String> favourites, {
+  Duration offset = const Duration(days: 1),
+  String lang = 'en',
+}) {
   final data = feed();
   return plannedReminders(
     events: data.events,
@@ -173,7 +176,8 @@ void main() {
     // Dates relative to today, so the reminders are still ahead.
     Event future(String id) {
       final day = DateTime.now().add(const Duration(days: 30));
-      final iso = '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+      final iso =
+          '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
       return Event.from({
         'id': id,
         'title': {'pt': 'Evento $id'},
@@ -191,15 +195,21 @@ void main() {
     setUp(() {
       scheduler = FakeScheduler();
       store = MemoryStore();
-      state = AppState(
-        repository: FeedRepository(
-          baseUrl: Uri.parse('https://calendar.example/'),
-          publicKey: List.filled(32, 0),
-          cacheDir: Directory.systemTemp,
-        ),
-        store: store,
-        scheduler: scheduler,
-      )..feed = Feed(generated: DateTime.utc(2026), taxonomies: const Taxonomies({}), events: [future('a'), future('b')]);
+      state =
+          AppState(
+              repository: FeedRepository(
+                baseUrl: Uri.parse('https://calendar.example/'),
+                publicKey: List.filled(32, 0),
+                cache: MemoryFeedCache(),
+              ),
+              store: store,
+              scheduler: scheduler,
+            )
+            ..feed = Feed(
+              generated: DateTime.utc(2026),
+              taxonomies: const Taxonomies({}),
+              events: [future('a'), future('b')],
+            );
     });
 
     test('permission is asked once, when the first event is saved', () async {

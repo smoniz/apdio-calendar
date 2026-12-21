@@ -7,8 +7,40 @@ permissions:
 concurrency:
   group: publish
   cancel-in-progress: false
+env:
+  # Public values: the key only verifies signatures.
+  FEED_URL: https://smoniz.github.io/apdio-calendar/
+  FEED_PUBLIC_KEY: 6EY5dw9Y8n/gLMSwCPHUwxBIbDJQl7vW2TGBIou5+Jk=
+  PROPOSAL_EMAIL: apdio.vp.communication@euro-online.org
 jobs:
+  # The browser version of the app. This job has no environment, so it never
+  # sees the signing key.
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Flutter (pinned release)
+        run: |
+          git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - working-directory: app
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter test
+          flutter build web --release --base-href /apdio-calendar/app/ \
+            --dart-define=FEED_URL="$FEED_URL" \
+            --dart-define=FEED_PUBLIC_KEY="$FEED_PUBLIC_KEY" \
+            --dart-define=PROPOSAL_EMAIL="$PROPOSAL_EMAIL"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web
+          path: app/build/web
+          retention-days: 1
   build:
+    needs: web
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # The signing key lives only in this environment; protect it with required reviewers.
@@ -25,6 +57,12 @@ jobs:
       - run: python tools/build.py --out dist --require-signature
         env:
           APDIO_SIGNING_KEY: ${{ secrets.APDIO_SIGNING_KEY }}
+      # After the feed build, which empties dist first. The app is served next
+      # to the feed, at /app/; it is not part of the signed manifest.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: dist/app
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist

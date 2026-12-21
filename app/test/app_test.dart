@@ -1,10 +1,12 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:apdio_calendar/src/app.dart';
 import 'package:apdio_calendar/src/app_state.dart';
+import 'package:apdio_calendar/src/feed_cache.dart';
 import 'package:apdio_calendar/src/feed_repository.dart';
 import 'package:apdio_calendar/src/models.dart';
+import 'package:apdio_calendar/src/strings.dart';
+import 'package:apdio_calendar/src/ui/common.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,7 +14,11 @@ import 'package:material_ui/material_ui.dart';
 /// Serves one tiny real PNG for every image, without network or disk.
 class PictureRepository extends FeedRepository {
   PictureRepository()
-    : super(baseUrl: Uri.parse('https://calendar.example/'), publicKey: List.filled(32, 0), cacheDir: Directory.systemTemp);
+    : super(
+        baseUrl: Uri.parse('https://calendar.example/'),
+        publicKey: List.filled(32, 0),
+        cache: MemoryFeedCache(),
+      );
 
   final requested = <String>[];
 
@@ -82,7 +88,10 @@ Feed feed() {
       },
       {
         'id': 'congress',
-        'title': {'pt': 'Congresso de Investigação Operacional', 'en': 'Operational Research Congress'},
+        'title': {
+          'pt': 'Congresso de Investigação Operacional',
+          'en': 'Operational Research Congress',
+        },
         'type': 'national-congress',
         'format': 'in-person',
         'status': 'scheduled',
@@ -95,8 +104,18 @@ Feed feed() {
         'language': ['pt', 'en'],
         'featured': true,
         'image': {
-          'large': {'path': 'img/congress.large.aaaaaaaaaaaa.jpg', 'sha256': 'a' * 64, 'width': 1280, 'height': 720},
-          'thumb': {'path': 'img/congress.thumb.bbbbbbbbbbbb.jpg', 'sha256': 'b' * 64, 'width': 256, 'height': 256},
+          'large': {
+            'path': 'img/congress.large.aaaaaaaaaaaa.jpg',
+            'sha256': 'a' * 64,
+            'width': 1280,
+            'height': 720,
+          },
+          'thumb': {
+            'path': 'img/congress.thumb.bbbbbbbbbbbb.jpg',
+            'sha256': 'b' * 64,
+            'width': 256,
+            'height': 256,
+          },
           'alt': {'pt': 'Castelo de Leiria', 'en': 'Leiria Castle'},
           'credit': 'APDIO',
         },
@@ -118,12 +137,10 @@ Feed feed() {
   });
 }
 
-AppState appState(MemoryStore store, {String? language}) => AppState(
-  repository: PictureRepository(),
-  store: store,
-)
-  ..feed = feed()
-  ..language = language;
+AppState appState(MemoryStore store, {String? language}) =>
+    AppState(repository: PictureRepository(), store: store)
+      ..feed = feed()
+      ..language = language;
 
 void main() {
   testWidgets('lists events, searches, saves a favourite and opens the detail', (tester) async {
@@ -185,7 +202,9 @@ void main() {
         'schema': 1,
         'generated': '2026-12-21T12:00:00Z',
         'taxonomies': {
-          'type': {'workshop': {'pt': 'Workshop', 'en': 'Workshop'}},
+          'type': {
+            'workshop': {'pt': 'Workshop', 'en': 'Workshop'},
+          },
         },
         'events': [
           {
@@ -209,23 +228,61 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('event pictures: thumbnail in the agenda, large picture with alt text on the event page', (tester) async {
-    final repository = PictureRepository();
-    final state = AppState(repository: repository, store: MemoryStore())
-      ..feed = feed()
-      ..language = 'en';
+  testWidgets('"Propose an event" shows only when a proposal address is configured', (
+    tester,
+  ) async {
+    await tester.pumpWidget(ApdioApp(state: appState(MemoryStore(), language: 'en')));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Propose an event'), findsNothing);
+
+    final state =
+        AppState(
+            repository: PictureRepository(),
+            store: MemoryStore(),
+            proposalEmail: 'events@example.org',
+          )
+          ..feed = feed()
+          ..language = 'en';
     await tester.pumpWidget(ApdioApp(state: state));
     await tester.pumpAndSettle();
-    expect(repository.requested, contains('img/congress.thumb.bbbbbbbbbbbb.jpg'));
-    // The event without a picture shows a placeholder, not a broken image.
-    expect(find.byIcon(Icons.event), findsWidgets);
-
-    await tester.tap(find.text('Operational Research Congress').last);
-    await tester.pumpAndSettle();
-    expect(repository.requested, contains('img/congress.large.aaaaaaaaaaaa.jpg'));
-    expect(find.bySemanticsLabel('Leiria Castle'), findsOneWidget);
-    expect(find.text('© APDIO'), findsOneWidget);
+    expect(find.byTooltip('Propose an event'), findsOneWidget);
   });
+
+  test('the proposal link is an email draft with the fields to fill in', () {
+    final uri = proposalUri('events@example.org', const S('pt'));
+    expect(uri.scheme, 'mailto');
+    expect(uri.path, 'events@example.org');
+    expect(uri.toString(), isNot(contains('+')), reason: 'spaces must be %20 in mailto links');
+    expect(uri.queryParameters['subject'], 'Proposta de evento');
+    expect(uri.queryParameters['body'], contains('Título: '));
+    expect(uri.queryParameters['body'], contains('Data e hora de início: '));
+
+    expect(validProposalEmail('events@example.org'), 'events@example.org');
+    expect(validProposalEmail(''), isNull);
+    expect(validProposalEmail('a@b.pt?cc=x@y.z'), isNull);
+    expect(validProposalEmail('not an address'), isNull);
+  });
+
+  testWidgets(
+    'event pictures: thumbnail in the agenda, large picture with alt text on the event page',
+    (tester) async {
+      final repository = PictureRepository();
+      final state = AppState(repository: repository, store: MemoryStore())
+        ..feed = feed()
+        ..language = 'en';
+      await tester.pumpWidget(ApdioApp(state: state));
+      await tester.pumpAndSettle();
+      expect(repository.requested, contains('img/congress.thumb.bbbbbbbbbbbb.jpg'));
+      // The event without a picture shows a placeholder, not a broken image.
+      expect(find.byIcon(Icons.event), findsWidgets);
+
+      await tester.tap(find.text('Operational Research Congress').last);
+      await tester.pumpAndSettle();
+      expect(repository.requested, contains('img/congress.large.aaaaaaaaaaaa.jpg'));
+      expect(find.bySemanticsLabel('Leiria Castle'), findsOneWidget);
+      expect(find.text('© APDIO'), findsOneWidget);
+    },
+  );
 
   testWidgets('favourites tab, English, and deleting local data', (tester) async {
     final store = MemoryStore();

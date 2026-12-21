@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../event_filter.dart';
@@ -52,6 +53,14 @@ class _HomeShellState extends State<HomeShell> {
             Flexible(child: Text(s.appName, overflow: TextOverflow.ellipsis)),
           ],
         ),
+        actions: [
+          if (state.proposalEmail case final address?)
+            IconButton(
+              tooltip: s.proposeEvent,
+              icon: const Icon(Icons.add_circle_outline),
+              onPressed: () => proposeEvent(context, address),
+            ),
+        ],
       ),
       body: SafeArea(
         child: Column(
@@ -202,9 +211,8 @@ class _FeaturedCard extends StatelessWidget {
         color: theme.colorScheme.primaryContainer,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => EventDetailPage(eventId: event.id)),
-          ),
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: (_) => EventDetailPage(eventId: event.id))),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -276,19 +284,25 @@ class SettingsPage extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.notifications_outlined),
           title: Text(s.reminders),
-          subtitle: Text(s.remindersHint),
-          trailing: DropdownButton<int>(
-            value: state.reminderOffset?.inMinutes ?? 0,
-            underline: const SizedBox.shrink(),
-            items: [
-              DropdownMenuItem(value: 0, child: Text(s.remindersOff)),
-              for (final offset in reminderOffsets)
-                DropdownMenuItem(value: offset.inMinutes, child: Text(s.reminderOffset(offset))),
-            ],
-            onChanged: (minutes) => state.setReminderOffset(
-              reminderOffsets.where((o) => o.inMinutes == minutes).firstOrNull,
-            ),
-          ),
+          // A browser cannot fire a reminder while the page is closed.
+          subtitle: Text(kIsWeb ? s.remindersPhoneOnly : s.remindersHint),
+          trailing: kIsWeb
+              ? null
+              : DropdownButton<int>(
+                  value: state.reminderOffset?.inMinutes ?? 0,
+                  underline: const SizedBox.shrink(),
+                  items: [
+                    DropdownMenuItem(value: 0, child: Text(s.remindersOff)),
+                    for (final offset in reminderOffsets)
+                      DropdownMenuItem(
+                        value: offset.inMinutes,
+                        child: Text(s.reminderOffset(offset)),
+                      ),
+                  ],
+                  onChanged: (minutes) => state.setReminderOffset(
+                    reminderOffsets.where((o) => o.inMinutes == minutes).firstOrNull,
+                  ),
+                ),
         ),
         ListTile(
           leading: const Icon(Icons.rss_feed),

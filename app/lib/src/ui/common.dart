@@ -32,6 +32,33 @@ Future<void> openLink(BuildContext context, Uri uri) async {
   if (!opened) messenger.showSnackBar(SnackBar(content: Text(failed)));
 }
 
+final _emailAddress = RegExp(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$");
+
+/// [address] when it is a plain email address, otherwise null.
+String? validProposalEmail(String address) => _emailAddress.hasMatch(address) ? address : null;
+
+/// The `mailto:` link behind "Propose an event". Nothing is sent by the app:
+/// the person reviews and sends the message from their own email app.
+Uri proposalUri(String address, S s) => Uri(
+  scheme: 'mailto',
+  path: address,
+  query:
+      'subject=${Uri.encodeComponent(s.proposalSubject)}'
+      '&body=${Uri.encodeComponent(s.proposalBody)}',
+);
+
+Future<void> proposeEvent(BuildContext context, String address) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final s = S.of(context);
+  var opened = false;
+  try {
+    opened = await launchUrl(proposalUri(address, s), mode: LaunchMode.externalApplication);
+  } on PlatformException {
+    opened = false;
+  }
+  if (!opened) messenger.showSnackBar(SnackBar(content: Text(s.noEmailApp)));
+}
+
 /// An event image from the verified cache, or a neutral placeholder while it
 /// loads, when it is missing, or when its hash does not match the feed.
 ///
@@ -124,9 +151,9 @@ class EventTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => EventDetailPage(eventId: event.id)),
-        ),
+        onTap: () =>
+            Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => EventDetailPage(eventId: event.id))),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
           child: Row(
